@@ -22,7 +22,7 @@
     --radius:18px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
+  html,body{height:100%;overflow:hidden}
   body{
     margin:0;
     background:
@@ -32,21 +32,25 @@
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     -webkit-font-smoothing:antialiased;
     overscroll-behavior:none;
+    touch-action:manipulation;
   }
+  /* Fixed height (not min-height) is what lets .scroll actually scroll and keeps
+     .foot pinned on short phone screens; 100vh is the fallback for older iOS. */
   #app{
-    min-height:100dvh;
+    height:100vh;
+    height:100dvh;
     display:flex;
     flex-direction:column;
     max-width:520px;
     margin:0 auto;
-    padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+    padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));
   }
-  .screen{display:none;flex:1;flex-direction:column;animation:fade .25s ease}
+  .screen{display:none;flex:1;flex-direction:column;min-height:0;animation:fade .25s ease}
   .screen.active{display:flex}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-  h1{font-size:30px;line-height:1.1;margin:0 0 6px;letter-spacing:-.5px}
-  h2{font-size:22px;margin:0 0 8px;letter-spacing:-.3px}
+  h1{font-size:clamp(23px,6.6vw,30px);line-height:1.12;margin:0 0 6px;letter-spacing:-.5px}
+  h2{font-size:clamp(19px,5vw,22px);margin:0 0 8px;letter-spacing:-.3px}
   p{margin:0 0 12px;color:var(--muted);line-height:1.5;font-size:15px}
   .center{text-align:center}
   .grow{flex:1}
@@ -83,7 +87,9 @@
   .stepper button:active{transform:scale(.94)}
   .stepper .val{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
 
-  .names{display:flex;flex-direction:column;gap:8px;max-height:230px;overflow-y:auto;padding-right:2px}
+  /* No inner max-height/scroll here: a nested scroller inside the page scroller
+     is a trap on touch. The whole card grows and .scroll handles it. */
+  .names{display:flex;flex-direction:column;gap:8px}
   .names input{
     width:100%;padding:13px 14px;border-radius:12px;background:var(--bg-soft);
     border:1px solid var(--line);color:var(--text);font-size:16px
@@ -91,7 +97,7 @@
   .names input:focus{outline:none;border-color:var(--accent)}
 
   .seg{display:flex;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
-  .seg button{flex:1;padding:11px 8px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted)}
+  .seg button{flex:1;padding:11px 4px;border-radius:9px;font-size:clamp(12px,3.5vw,14px);font-weight:600;color:var(--muted);white-space:nowrap}
   .seg button.on{background:var(--card-2);color:var(--text)}
 
   .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -103,7 +109,7 @@
   .switch.on::after{transform:translateX(21px)}
 
   /* pass-the-phone handoff */
-  .handoff{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+  .handoff{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
   .avatar{
     width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     font-size:38px;font-weight:700;background:var(--card-2);border:2px solid var(--line);margin-bottom:14px
@@ -112,9 +118,9 @@
   .name-big{font-size:32px;font-weight:700;letter-spacing:-.5px;margin:2px 0 10px}
 
   .reveal-box{
-    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
     text-align:center;border-radius:var(--radius);border:1px solid var(--line);
-    background:var(--card);padding:24px;gap:8px
+    background:var(--card);padding:24px;gap:8px;overflow-y:auto
   }
   .reveal-box.imposter{border-color:var(--danger);background:linear-gradient(180deg,#2a0f16,#1a0a10)}
   .reveal-box.crew{border-color:var(--accent-dim);background:linear-gradient(180deg,#0f2b20,#0c1a16)}
@@ -129,7 +135,9 @@
   .pad{
     flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
     border-radius:var(--radius);border:2px dashed var(--line);background:var(--card);
-    text-align:center;padding:24px;gap:10px;user-select:none;transition:background .12s,border-color .12s
+    text-align:center;padding:24px;gap:10px;min-height:0;
+    -webkit-user-select:none;user-select:none;touch-action:none;
+    transition:background .12s,border-color .12s
   }
   .pad.running{background:linear-gradient(180deg,#123123,#0d211a);border-color:var(--accent);border-style:solid}
   .pad.done{background:var(--card-2);border-style:solid}
@@ -166,10 +174,21 @@
   .verdict h2{margin-bottom:4px}
   .verdict p{margin:0;font-size:14px}
 
-  .foot{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .foot{margin-top:14px;display:flex;flex-direction:column;gap:10px;flex:none}
   .tiny{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
   .warnbox{background:#2a220f;border:1px solid #6b5518;color:var(--warn);border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
-  .scroll{overflow-y:auto;flex:1;min-height:0}
+  .scroll{overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+  /* Short phones: claw back vertical space so the action button always fits. */
+  @media (max-height:700px){
+    .card{padding:13px}
+    .btn{padding:14px;font-size:16px}
+    .avatar{width:76px;height:76px;font-size:30px;margin-bottom:10px}
+    .name-big{font-size:27px}
+    .role-title{font-size:30px}
+    .target{font-size:52px}
+    .clock{font-size:52px}
+    .pad-icon{font-size:42px}
+  }
 </style>
 </head>
 <body>
@@ -177,11 +196,11 @@
 
   <!-- ============ SETUP ============ -->
   <section id="s-setup" class="screen active">
-    <div class="brand"><div class="dot"></div><span>Imposter Time</span></div>
-    <h1>Everyone knows the time.<br>Except one.</h1>
-    <p>Each player secretly holds a stopwatch and tries to nail a target duration — blind, with no numbers on screen. The imposter never learns the target and has to fake it.</p>
-
     <div class="scroll">
+      <div class="brand"><div class="dot"></div><span>Imposter Time</span></div>
+      <h1>Everyone knows the time.<br>Except one.</h1>
+      <p>Each player secretly holds a stopwatch and tries to nail a target duration — blind, with no numbers on screen. The imposter never learns the target and has to fake it.</p>
+
       <div class="card">
         <div class="label">Players</div>
         <div class="stepper">
@@ -203,8 +222,9 @@
       <div class="card">
         <div class="label">Target time range</div>
         <div class="seg" id="range-seg">
+          <button data-v="zero" class="on">0–10s</button>
           <button data-v="easy">3–8s</button>
-          <button data-v="normal" class="on">5–15s</button>
+          <button data-v="normal">5–15s</button>
           <button data-v="hard">10–30s</button>
         </div>
       </div>
@@ -256,6 +276,7 @@
     </div>
     <div class="foot">
       <button class="btn primary" id="ho-go">I'm ready</button>
+      <div class="tiny" id="ho-count" style="margin-top:0"></div>
     </div>
   </section>
 
@@ -347,14 +368,14 @@
 (function(){
   "use strict";
 
-  var RANGES = { easy:[3000,8000], normal:[5000,15000], hard:[10000,30000] };
+  var RANGES = { zero:[0,10000], easy:[3000,8000], normal:[5000,15000], hard:[10000,30000] };
   var MAX_PLAYERS = 12, MIN_PLAYERS = 3;
 
   var S = {
     count: 4,
     names: [],
     imposters: 1,
-    range: "normal",
+    range: "zero",
     discuss: 120,
     secretVote: true,
     hint: false
@@ -381,10 +402,11 @@
     return a;
   }
   function buzz(ms){ if (navigator.vibrate) { try { navigator.vibrate(ms); } catch(e){} } }
-  function save(){ try { localStorage.setItem("imposter-time", JSON.stringify(S)); } catch(e){} }
+  // Key is versioned so the new 0-10s default is not masked by a stale saved range.
+  function save(){ try { localStorage.setItem("imposter-time-v2", JSON.stringify(S)); } catch(e){} }
   function load(){
     try {
-      var raw = localStorage.getItem("imposter-time");
+      var raw = localStorage.getItem("imposter-time-v2");
       if (!raw) return;
       var o = JSON.parse(raw);
       for (var k in S) if (o[k] !== undefined) S[k] = o[k];
@@ -470,6 +492,9 @@
       players: names.map(function(name, i){
         return { name:name, imposter: impSet.indexOf(i) !== -1, time:null, attempts:0 };
       }),
+      // Turn order is reshuffled every game, so the same person doesn't always
+      // start. G.i walks this list, not the players array.
+      order: shuffle(idx.slice()),
       target: target,
       stage: "role",
       i: 0,
@@ -480,11 +505,15 @@
     goHandoff();
   }
 
+  function curIdx(){ return G.order[G.i]; }
+  function cur(){ return G.players[curIdx()]; }
+
   /* ---------- handoff ---------- */
   function goHandoff(){
-    var p = G.players[G.i];
+    var p = cur();
     $("ho-avatar").textContent = initials(p.name);
     $("ho-name").textContent = p.name;
+    $("ho-count").textContent = (G.i + 1) + " of " + G.players.length;
     if (G.stage === "role"){
       $("ho-stage").textContent = "Pass the phone to";
       $("ho-note").textContent = "You'll see your secret role. Keep the screen to yourself.";
@@ -509,7 +538,7 @@
 
   /* ---------- role reveal ---------- */
   function showRole(){
-    var p = G.players[G.i];
+    var p = cur();
     var box = $("role-box");
     $("role-for").textContent = p.name;
     box.classList.toggle("imposter", p.imposter);
@@ -547,7 +576,7 @@
   var padState = "idle", t0 = 0, pending = null;
 
   function showTimer(){
-    var p = G.players[G.i];
+    var p = cur();
     padState = "idle"; pending = null;
     $("tm-name").textContent = p.name;
     $("tm-attempts").textContent = "Attempt " + (p.attempts + 1);
@@ -583,7 +612,7 @@
     } else if (padState === "running"){
       pending = performance.now() - t0;
       padState = "done";
-      G.players[G.i].attempts++;
+      cur().attempts++;
       buzz([15,60,15]);
     } else {
       return;
@@ -593,12 +622,12 @@
   $("pad").addEventListener("pointerdown", function(e){ e.preventDefault(); padTap(); });
   $("tm-redo").onclick = function(){
     padState = "idle"; pending = null;
-    $("tm-attempts").textContent = "Attempt " + (G.players[G.i].attempts + 1);
+    $("tm-attempts").textContent = "Attempt " + (cur().attempts + 1);
     paint();
   };
   $("tm-submit").onclick = function(){
     if (pending == null) return;
-    G.players[G.i].time = pending;
+    cur().time = pending;
     G.i++;
     if (G.i >= G.players.length) startDiscuss();
     else goHandoff();
@@ -655,14 +684,14 @@
     var list = $("vote-list");
     list.innerHTML = "";
     if (S.secretVote){
-      $("vote-title").textContent = G.players[G.i].name + ", who is it?";
+      $("vote-title").textContent = cur().name + ", who is it?";
       $("vote-sub").textContent = "Tap your accusation. You can't vote for yourself.";
     } else {
       $("vote-title").textContent = "Who is the imposter?";
       $("vote-sub").textContent = "Agree as a group, then tap the accused.";
     }
     G.players.forEach(function(p, i){
-      if (S.secretVote && i === G.i) return;
+      if (S.secretVote && i === curIdx()) return;
       var b = document.createElement("button");
       b.className = "prow";
       b.innerHTML = '<div class="pill">' + initials(p.name) + '</div><div class="pname"></div>';
