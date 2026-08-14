@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0d14">
+<title>Imposter Time</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏱️</text></svg>">
+<style>
+  :root{
+    --bg:#0b0d14;
+    --bg-soft:#12162170;
+    --card:#151a28;
+    --card-2:#1c2233;
+    --line:#2a3145;
+    --text:#eef1f8;
+    --muted:#8f9ab5;
+    --accent:#5ee6a8;
+    --accent-dim:#2e7d5c;
+    --danger:#ff5d6c;
+    --warn:#ffc861;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #1a2440 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior:none;
+  }
+  #app{
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    max-width:520px;
+    margin:0 auto;
+    padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+  }
+  .screen{display:none;flex:1;flex-direction:column;animation:fade .25s ease}
+  .screen.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  h1{font-size:30px;line-height:1.1;margin:0 0 6px;letter-spacing:-.5px}
+  h2{font-size:22px;margin:0 0 8px;letter-spacing:-.3px}
+  p{margin:0 0 12px;color:var(--muted);line-height:1.5;font-size:15px}
+  .center{text-align:center}
+  .grow{flex:1}
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .row{display:flex;gap:10px;align-items:center}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent)}
+  .brand span{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .card + .card{margin-top:12px}
+  .label{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+
+  button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:16px;border-radius:14px;
+    background:var(--card-2);border:1px solid var(--line);
+    font-size:17px;font-weight:600;transition:transform .08s ease,filter .15s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--accent);color:#052015;border-color:transparent}
+  .btn.danger{background:var(--danger);color:#2a0206;border-color:transparent}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.4;pointer-events:none}
+
+  .stepper{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .stepper button{
+    width:52px;height:52px;border-radius:14px;background:var(--card-2);
+    border:1px solid var(--line);font-size:24px;font-weight:600;
+    display:flex;align-items:center;justify-content:center
+  }
+  .stepper button:active{transform:scale(.94)}
+  .stepper .val{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
+
+  .names{display:flex;flex-direction:column;gap:8px;max-height:230px;overflow-y:auto;padding-right:2px}
+  .names input{
+    width:100%;padding:13px 14px;border-radius:12px;background:var(--bg-soft);
+    border:1px solid var(--line);color:var(--text);font-size:16px
+  }
+  .names input:focus{outline:none;border-color:var(--accent)}
+
+  .seg{display:flex;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+  .seg button{flex:1;padding:11px 8px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted)}
+  .seg button.on{background:var(--card-2);color:var(--text)}
+
+  .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .toggle .t-txt{font-size:15px;font-weight:600}
+  .toggle .t-sub{font-size:13px;color:var(--muted);font-weight:400;margin-top:2px}
+  .switch{width:52px;height:31px;border-radius:20px;background:var(--line);position:relative;flex:none;transition:background .2s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:transform .2s}
+  .switch.on{background:var(--accent)}
+  .switch.on::after{transform:translateX(21px)}
+
+  /* pass-the-phone handoff */
+  .handoff{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+  .avatar{
+    width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:38px;font-weight:700;background:var(--card-2);border:2px solid var(--line);margin-bottom:14px
+  }
+  .who{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+  .name-big{font-size:32px;font-weight:700;letter-spacing:-.5px;margin:2px 0 10px}
+
+  .reveal-box{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;border-radius:var(--radius);border:1px solid var(--line);
+    background:var(--card);padding:24px;gap:8px
+  }
+  .reveal-box.imposter{border-color:var(--danger);background:linear-gradient(180deg,#2a0f16,#1a0a10)}
+  .reveal-box.crew{border-color:var(--accent-dim);background:linear-gradient(180deg,#0f2b20,#0c1a16)}
+  .role-title{font-size:34px;font-weight:800;letter-spacing:-1px}
+  .role-title.imposter{color:var(--danger)}
+  .role-title.crew{color:var(--accent)}
+  .target{font-size:64px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-2px;color:var(--accent)}
+  .target small{font-size:24px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .reveal-box.imposter .target{color:var(--danger)}
+
+  /* timing pad */
+  .pad{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border-radius:var(--radius);border:2px dashed var(--line);background:var(--card);
+    text-align:center;padding:24px;gap:10px;user-select:none;transition:background .12s,border-color .12s
+  }
+  .pad.running{background:linear-gradient(180deg,#123123,#0d211a);border-color:var(--accent);border-style:solid}
+  .pad.done{background:var(--card-2);border-style:solid}
+  .pad-icon{font-size:52px;line-height:1}
+  .pad-main{font-size:26px;font-weight:700;letter-spacing:-.4px}
+  .pad-sub{font-size:14px;color:var(--muted);max-width:260px}
+
+  .clock{font-size:62px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-2px;text-align:center}
+  .clock.low{color:var(--warn)}
+
+  .bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px 0 4px}
+  .bar > div{height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+
+  .plist{display:flex;flex-direction:column;gap:8px}
+  .prow{
+    display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:13px;
+    background:var(--card);border:1px solid var(--line);text-align:left;width:100%
+  }
+  .prow .pill{
+    width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    background:var(--card-2);font-weight:700;font-size:14px
+  }
+  .prow .pname{flex:1;font-size:16px;font-weight:600}
+  .prow .pmeta{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .prow.ok{border-color:var(--accent-dim)}
+  .prow.selected{border-color:var(--accent);background:var(--card-2)}
+  .prow.imp{border-color:var(--danger)}
+  .prow.imp .pill{background:var(--danger);color:#2a0206}
+  .prow.best .pmeta{color:var(--accent)}
+
+  .verdict{border-radius:var(--radius);padding:18px;text-align:center;margin-bottom:12px;border:1px solid var(--line)}
+  .verdict.win{background:linear-gradient(180deg,#0f2b20,#0c1a16);border-color:var(--accent-dim)}
+  .verdict.lose{background:linear-gradient(180deg,#2a0f16,#1a0a10);border-color:var(--danger)}
+  .verdict h2{margin-bottom:4px}
+  .verdict p{margin:0;font-size:14px}
+
+  .foot{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .tiny{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+  .warnbox{background:#2a220f;border:1px solid #6b5518;color:var(--warn);border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
+  .scroll{overflow-y:auto;flex:1;min-height:0}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ SETUP ============ -->
+  <section id="s-setup" class="screen active">
+    <div class="brand"><div class="dot"></div><span>Imposter Time</span></div>
+    <h1>Everyone knows the time.<br>Except one.</h1>
+    <p>Each player secretly holds a stopwatch and tries to nail a target duration — blind, with no numbers on screen. The imposter never learns the target and has to fake it.</p>
+
+    <div class="scroll">
+      <div class="card">
+        <div class="label">Players</div>
+        <div class="stepper">
+          <button id="pl-minus" aria-label="Fewer players">−</button>
+          <div class="val" id="pl-count">4</div>
+          <button id="pl-plus" aria-label="More players">+</button>
+        </div>
+        <div class="names" id="name-list" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card">
+        <div class="label">Imposters</div>
+        <div class="seg" id="imp-seg">
+          <button data-v="1" class="on">1 imposter</button>
+          <button data-v="2">2 imposters</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Target time range</div>
+        <div class="seg" id="range-seg">
+          <button data-v="easy">3–8s</button>
+          <button data-v="normal" class="on">5–15s</button>
+          <button data-v="hard">10–30s</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Discussion</div>
+        <div class="seg" id="disc-seg">
+          <button data-v="60">1 min</button>
+          <button data-v="120" class="on">2 min</button>
+          <button data-v="180">3 min</button>
+          <button data-v="0">No timer</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toggle" id="vote-toggle">
+          <div>
+            <div class="t-txt">Secret vote</div>
+            <div class="t-sub">Pass the phone so everyone votes privately. Off = one group pick.</div>
+          </div>
+          <div class="switch on" id="vote-switch"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toggle" id="hint-toggle">
+          <div>
+            <div class="t-txt">Give the imposter a hint</div>
+            <div class="t-sub">Shows them a rough 10-second window the target sits in.</div>
+          </div>
+          <div class="switch" id="hint-switch"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <button class="btn primary" id="btn-start">Start game</button>
+      <div class="tiny">One phone, passed around. No internet needed after loading.</div>
+    </div>
+  </section>
+
+  <!-- ============ HANDOFF ============ -->
+  <section id="s-handoff" class="screen">
+    <div class="handoff">
+      <div class="avatar" id="ho-avatar">1</div>
+      <div class="who" id="ho-stage">Pass the phone to</div>
+      <div class="name-big" id="ho-name">Player 1</div>
+      <p id="ho-note">Make sure nobody else can see the screen.</p>
+    </div>
+    <div class="foot">
+      <button class="btn primary" id="ho-go">I'm ready</button>
+    </div>
+  </section>
+
+  <!-- ============ ROLE REVEAL ============ -->
+  <section id="s-role" class="screen">
+    <div class="reveal-box" id="role-box">
+      <div class="who" id="role-for">Player 1</div>
+      <div class="role-title" id="role-title">CREW</div>
+      <p id="role-sub">Your target time is</p>
+      <div class="target" id="role-target">7.42<small>s</small></div>
+      <p id="role-tip">Hold this in your head. You'll try to hit it with a hidden stopwatch.</p>
+    </div>
+    <div class="foot">
+      <button class="btn primary" id="role-done">Got it — hide</button>
+    </div>
+  </section>
+
+  <!-- ============ TIMING ============ -->
+  <section id="s-time" class="screen">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="who" id="tm-name">Player 1</div>
+      <div class="who" id="tm-attempts">Attempt 1</div>
+    </div>
+    <div class="pad" id="pad">
+      <div class="pad-icon" id="pad-icon">⏱️</div>
+      <div class="pad-main" id="pad-main">Tap to start</div>
+      <div class="pad-sub" id="pad-sub">Tap again to stop. The clock stays hidden — trust your gut.</div>
+    </div>
+    <div class="foot">
+      <button class="btn" id="tm-redo" disabled>Try again</button>
+      <button class="btn primary" id="tm-submit" disabled>Lock it in</button>
+    </div>
+  </section>
+
+  <!-- ============ DISCUSS ============ -->
+  <section id="s-discuss" class="screen">
+    <div class="brand"><div class="dot"></div><span>Discussion</span></div>
+    <div class="grow" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <h2>Who was faking it?</h2>
+      <p>Talk it out. Nobody may show their reasoning by re-timing — just words.</p>
+      <div class="clock" id="disc-clock">2:00</div>
+      <div class="bar"><div id="disc-bar" style="width:100%"></div></div>
+    </div>
+    <div class="foot">
+      <button class="btn" id="disc-pause">Pause</button>
+      <button class="btn primary" id="disc-skip">Go to the vote</button>
+    </div>
+  </section>
+
+  <!-- ============ VOTE ============ -->
+  <section id="s-vote" class="screen">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 id="vote-title">Who is the imposter?</h2>
+    </div>
+    <p id="vote-sub">Tap the player you're accusing.</p>
+    <div class="scroll"><div class="plist" id="vote-list"></div></div>
+    <div class="foot">
+      <button class="btn primary" id="vote-confirm" disabled>Confirm vote</button>
+    </div>
+  </section>
+
+  <!-- ============ REVEAL ============ -->
+  <section id="s-reveal" class="screen">
+    <div class="brand"><div class="dot"></div><span>Results</span></div>
+    <div class="scroll">
+      <div class="verdict" id="verdict">
+        <h2 id="verdict-title">Crew wins!</h2>
+        <p id="verdict-sub"></p>
+      </div>
+
+      <div class="card center" style="margin-bottom:12px">
+        <div class="label">The target was</div>
+        <div class="target" id="rv-target">7.42<small>s</small></div>
+      </div>
+
+      <div class="label">Everyone's time</div>
+      <div class="plist" id="rv-list"></div>
+      <div class="tiny" id="rv-note"></div>
+    </div>
+    <div class="foot">
+      <button class="btn primary" id="rv-again">Play again — same players</button>
+      <button class="btn ghost" id="rv-new">New setup</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var RANGES = { easy:[3000,8000], normal:[5000,15000], hard:[10000,30000] };
+  var MAX_PLAYERS = 12, MIN_PLAYERS = 3;
+
+  var S = {
+    count: 4,
+    names: [],
+    imposters: 1,
+    range: "normal",
+    discuss: 120,
+    secretVote: true,
+    hint: false
+  };
+
+  var G = null;  // active game
+
+  /* ---------- helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function show(id){
+    var all = document.querySelectorAll(".screen");
+    for (var i=0;i<all.length;i++) all[i].classList.remove("active");
+    $(id).classList.add("active");
+    window.scrollTo(0,0);
+  }
+  function fmt(ms){ return (ms/1000).toFixed(2); }
+  function bigTime(ms){ return fmt(ms) + '<small>s</small>'; }
+  function clockStr(sec){
+    var m = Math.floor(sec/60), s = sec%60;
+    return m + ":" + (s<10?"0":"") + s;
+  }
+  function shuffle(a){
+    for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function buzz(ms){ if (navigator.vibrate) { try { navigator.vibrate(ms); } catch(e){} } }
+  function save(){ try { localStorage.setItem("imposter-time", JSON.stringify(S)); } catch(e){} }
+  function load(){
+    try {
+      var raw = localStorage.getItem("imposter-time");
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      for (var k in S) if (o[k] !== undefined) S[k] = o[k];
+    } catch(e){}
+  }
+  function initials(n){
+    var p = n.trim().split(/\s+/);
+    if (!p[0]) return "?";
+    return (p.length > 1 ? p[0][0] + p[1][0] : p[0].slice(0,2)).toUpperCase();
+  }
+
+  /* ---------- setup screen ---------- */
+  function renderNames(){
+    var box = $("name-list");
+    box.innerHTML = "";
+    for (var i=0;i<S.count;i++){
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.maxLength = 18;
+      inp.placeholder = "Player " + (i+1);
+      inp.value = S.names[i] || "";
+      inp.dataset.i = i;
+      inp.addEventListener("input", function(){
+        S.names[+this.dataset.i] = this.value;
+        save();
+      });
+      box.appendChild(inp);
+    }
+    $("pl-count").textContent = S.count;
+    var maxImp = S.count >= 6 ? 2 : 1;
+    if (S.imposters > maxImp) { S.imposters = maxImp; }
+    var segs = $("imp-seg").children;
+    segs[1].disabled = maxImp < 2;
+    segs[1].style.opacity = maxImp < 2 ? .35 : 1;
+    setSeg("imp-seg", String(S.imposters));
+  }
+  function setSeg(id, val){
+    var kids = $(id).children;
+    for (var i=0;i<kids.length;i++) kids[i].classList.toggle("on", kids[i].dataset.v === val);
+  }
+  function wireSeg(id, key, cast){
+    $(id).addEventListener("click", function(e){
+      var b = e.target.closest("button");
+      if (!b || b.disabled) return;
+      S[key] = cast ? cast(b.dataset.v) : b.dataset.v;
+      setSeg(id, b.dataset.v);
+      save();
+    });
+  }
+  function wireToggle(wrapId, swId, key){
+    $(wrapId).addEventListener("click", function(){
+      S[key] = !S[key];
+      $(swId).classList.toggle("on", S[key]);
+      save();
+    });
+  }
+
+  $("pl-minus").onclick = function(){ if (S.count > MIN_PLAYERS){ S.count--; renderNames(); save(); } };
+  $("pl-plus").onclick  = function(){ if (S.count < MAX_PLAYERS){ S.count++; renderNames(); save(); } };
+  wireSeg("imp-seg","imposters",Number);
+  wireSeg("range-seg","range",null);
+  wireSeg("disc-seg","discuss",Number);
+  wireToggle("vote-toggle","vote-switch","secretVote");
+  wireToggle("hint-toggle","hint-switch","hint");
+
+  /* ---------- game start ---------- */
+  function newGame(keepPlayers){
+    var names = [];
+    for (var i=0;i<S.count;i++){
+      var n = (S.names[i]||"").trim();
+      names.push(n || ("Player " + (i+1)));
+    }
+    if (keepPlayers && G) names = G.players.map(function(p){ return p.name; });
+
+    var r = RANGES[S.range] || RANGES.normal;
+    var target = Math.round((r[0] + Math.random()*(r[1]-r[0])) / 10) * 10;
+
+    var idx = [];
+    for (var j=0;j<names.length;j++) idx.push(j);
+    var impSet = shuffle(idx.slice()).slice(0, Math.min(S.imposters, names.length-2));
+
+    G = {
+      players: names.map(function(name, i){
+        return { name:name, imposter: impSet.indexOf(i) !== -1, time:null, attempts:0 };
+      }),
+      target: target,
+      stage: "role",
+      i: 0,
+      votes: [],
+      discussLeft: S.discuss,
+      discussPaused: false
+    };
+    goHandoff();
+  }
+
+  /* ---------- handoff ---------- */
+  function goHandoff(){
+    var p = G.players[G.i];
+    $("ho-avatar").textContent = initials(p.name);
+    $("ho-name").textContent = p.name;
+    if (G.stage === "role"){
+      $("ho-stage").textContent = "Pass the phone to";
+      $("ho-note").textContent = "You'll see your secret role. Keep the screen to yourself.";
+      $("ho-go").textContent = "Show me my role";
+    } else if (G.stage === "time"){
+      $("ho-stage").textContent = "Your turn";
+      $("ho-note").textContent = "Time your attempt. Take as many practice runs as you want before locking one in.";
+      $("ho-go").textContent = "Start timing";
+    } else {
+      $("ho-stage").textContent = "Vote in secret";
+      $("ho-note").textContent = "Cast your accusation. Nobody sees who you picked.";
+      $("ho-go").textContent = "Cast my vote";
+    }
+    show("s-handoff");
+  }
+
+  $("ho-go").onclick = function(){
+    if (G.stage === "role") showRole();
+    else if (G.stage === "time") showTimer();
+    else showVote();
+  };
+
+  /* ---------- role reveal ---------- */
+  function showRole(){
+    var p = G.players[G.i];
+    var box = $("role-box");
+    $("role-for").textContent = p.name;
+    box.classList.toggle("imposter", p.imposter);
+    box.classList.toggle("crew", !p.imposter);
+    $("role-title").className = "role-title " + (p.imposter ? "imposter" : "crew");
+
+    if (p.imposter){
+      $("role-title").textContent = "IMPOSTER";
+      $("role-sub").textContent = "You don't get the time.";
+      if (S.hint){
+        var lo = Math.max(0, Math.floor((G.target - 4000 - Math.random()*2000)/1000));
+        $("role-target").innerHTML = lo + "–" + (lo+10) + "<small>s</small>";
+      } else {
+        $("role-target").innerHTML = "?<small></small>";
+      }
+      $("role-tip").textContent = S.hint
+        ? "That window is all you get. Pick something inside it and sell it."
+        : "Guess a plausible duration, then argue like you knew it all along.";
+    } else {
+      $("role-title").textContent = "CREW";
+      $("role-sub").textContent = "Your target time is";
+      $("role-target").innerHTML = bigTime(G.target);
+      $("role-tip").textContent = "Hit it as closely as you can with the hidden stopwatch.";
+    }
+    show("s-role");
+  }
+
+  $("role-done").onclick = function(){
+    G.i++;
+    if (G.i >= G.players.length){ G.stage = "time"; G.i = 0; }
+    goHandoff();
+  };
+
+  /* ---------- timing pad ---------- */
+  var padState = "idle", t0 = 0, pending = null;
+
+  function showTimer(){
+    var p = G.players[G.i];
+    padState = "idle"; pending = null;
+    $("tm-name").textContent = p.name;
+    $("tm-attempts").textContent = "Attempt " + (p.attempts + 1);
+    paint();
+    show("s-time");
+  }
+  function paint(){
+    var pad = $("pad");
+    pad.classList.remove("running","done");
+    if (padState === "idle"){
+      $("pad-icon").textContent = "⏱️";
+      $("pad-main").textContent = "Tap to start";
+      $("pad-sub").textContent = "Tap again to stop. The clock stays hidden — trust your gut.";
+    } else if (padState === "running"){
+      pad.classList.add("running");
+      $("pad-icon").textContent = "⏺";
+      $("pad-main").textContent = "Timing… tap to stop";
+      $("pad-sub").textContent = "No numbers, no ticking. Count it out however you like.";
+    } else {
+      pad.classList.add("done");
+      $("pad-icon").textContent = "✓";
+      $("pad-main").textContent = "Attempt recorded";
+      $("pad-sub").textContent = "You still can't see it. Lock it in, or try again.";
+    }
+    $("tm-redo").disabled = (padState !== "done");
+    $("tm-submit").disabled = (padState !== "done");
+  }
+  function padTap(){
+    if (padState === "idle"){
+      t0 = performance.now();
+      padState = "running";
+      buzz(15);
+    } else if (padState === "running"){
+      pending = performance.now() - t0;
+      padState = "done";
+      G.players[G.i].attempts++;
+      buzz([15,60,15]);
+    } else {
+      return;
+    }
+    paint();
+  }
+  $("pad").addEventListener("pointerdown", function(e){ e.preventDefault(); padTap(); });
+  $("tm-redo").onclick = function(){
+    padState = "idle"; pending = null;
+    $("tm-attempts").textContent = "Attempt " + (G.players[G.i].attempts + 1);
+    paint();
+  };
+  $("tm-submit").onclick = function(){
+    if (pending == null) return;
+    G.players[G.i].time = pending;
+    G.i++;
+    if (G.i >= G.players.length) startDiscuss();
+    else goHandoff();
+  };
+
+  /* ---------- discussion ---------- */
+  var discTick = null;
+  function startDiscuss(){
+    G.stage = "discuss";
+    if (!S.discuss){
+      $("disc-clock").textContent = "—";
+      $("disc-bar").style.width = "100%";
+      $("disc-pause").style.display = "none";
+      show("s-discuss");
+      return;
+    }
+    $("disc-pause").style.display = "";
+    G.discussLeft = S.discuss;
+    G.discussPaused = false;
+    $("disc-pause").textContent = "Pause";
+    paintDisc();
+    clearInterval(discTick);
+    discTick = setInterval(function(){
+      if (G.discussPaused) return;
+      G.discussLeft--;
+      paintDisc();
+      if (G.discussLeft <= 0){ clearInterval(discTick); buzz([100,80,100]); startVote(); }
+    }, 1000);
+    show("s-discuss");
+  }
+  function paintDisc(){
+    var c = $("disc-clock");
+    c.textContent = clockStr(Math.max(0,G.discussLeft));
+    c.classList.toggle("low", G.discussLeft <= 15);
+    $("disc-bar").style.width = (100 * G.discussLeft / S.discuss) + "%";
+  }
+  $("disc-pause").onclick = function(){
+    G.discussPaused = !G.discussPaused;
+    this.textContent = G.discussPaused ? "Resume" : "Pause";
+  };
+  $("disc-skip").onclick = function(){ clearInterval(discTick); startVote(); };
+
+  /* ---------- voting ---------- */
+  var picked = null;
+  function startVote(){
+    G.stage = "vote";
+    G.votes = [];
+    G.i = 0;
+    if (S.secretVote) goHandoff();
+    else showVote();
+  }
+  function showVote(){
+    picked = null;
+    var list = $("vote-list");
+    list.innerHTML = "";
+    if (S.secretVote){
+      $("vote-title").textContent = G.players[G.i].name + ", who is it?";
+      $("vote-sub").textContent = "Tap your accusation. You can't vote for yourself.";
+    } else {
+      $("vote-title").textContent = "Who is the imposter?";
+      $("vote-sub").textContent = "Agree as a group, then tap the accused.";
+    }
+    G.players.forEach(function(p, i){
+      if (S.secretVote && i === G.i) return;
+      var b = document.createElement("button");
+      b.className = "prow";
+      b.innerHTML = '<div class="pill">' + initials(p.name) + '</div><div class="pname"></div>';
+      b.querySelector(".pname").textContent = p.name;
+      b.onclick = function(){
+        picked = i;
+        var rows = list.querySelectorAll(".prow");
+        for (var k=0;k<rows.length;k++) rows[k].classList.remove("selected");
+        b.classList.add("selected");
+        $("vote-confirm").disabled = false;
+      };
+      list.appendChild(b);
+    });
+    $("vote-confirm").disabled = true;
+    show("s-vote");
+  }
+  $("vote-confirm").onclick = function(){
+    if (picked == null) return;
+    G.votes.push(picked);
+    if (S.secretVote){
+      G.i++;
+      if (G.i < G.players.length){ goHandoff(); return; }
+    }
+    doReveal();
+  };
+
+  /* ---------- reveal ---------- */
+  function tally(){
+    var counts = {}, best = -1, leaders = [];
+    G.votes.forEach(function(v){ counts[v] = (counts[v]||0) + 1; });
+    for (var k in counts){
+      if (counts[k] > best){ best = counts[k]; leaders = [+k]; }
+      else if (counts[k] === best) leaders.push(+k);
+    }
+    return { counts:counts, leaders:leaders, top:best, tied: leaders.length > 1 };
+  }
+
+  function doReveal(){
+    var t = tally();
+    var ejected = t.tied ? null : t.leaders[0];
+    var caught = ejected !== null && G.players[ejected].imposter;
+
+    var v = $("verdict");
+    v.className = "verdict " + (caught ? "win" : "lose");
+    if (caught){
+      $("verdict-title").textContent = "Crew wins!";
+      $("verdict-sub").textContent = G.players[ejected].name + " was an imposter and got caught.";
+    } else if (ejected === null){
+      $("verdict-title").textContent = "Imposter wins!";
+      $("verdict-sub").textContent = "The vote tied — nobody was ejected.";
+    } else {
+      $("verdict-title").textContent = "Imposter wins!";
+      $("verdict-sub").textContent = G.players[ejected].name + " was innocent. The imposter walked free.";
+    }
+
+    $("rv-target").innerHTML = bigTime(G.target);
+
+    var rows = G.players.map(function(p, i){
+      return {
+        p:p, i:i,
+        diff: p.time == null ? Infinity : Math.abs(p.time - G.target),
+        votes: t.counts[i] || 0
+      };
+    });
+    var crewBest = rows.filter(function(r){ return !r.p.imposter; })
+                       .sort(function(a,b){ return a.diff - b.diff; })[0];
+
+    rows.sort(function(a,b){ return a.diff - b.diff; });
+
+    var list = $("rv-list");
+    list.innerHTML = "";
+    rows.forEach(function(r){
+      var row = document.createElement("div");
+      row.className = "prow" + (r.p.imposter ? " imp" : "") + (crewBest && r.i === crewBest.i ? " best" : "");
+      var off = r.p.time == null ? "—" :
+        (r.p.time > G.target ? "+" : "−") + fmt(Math.abs(r.p.time - G.target)) + "s off";
+      row.innerHTML =
+        '<div class="pill">' + initials(r.p.name) + '</div>' +
+        '<div class="pname"></div>' +
+        '<div class="pmeta" style="text-align:right">' +
+          '<div style="color:var(--text);font-weight:600">' + fmt(r.p.time || 0) + 's</div>' +
+          '<div style="font-size:12px">' + off + '</div>' +
+        '</div>';
+      var nameCell = row.querySelector(".pname");
+      nameCell.textContent = r.p.name;
+      if (r.p.imposter){
+        var tag = document.createElement("div");
+        tag.style.cssText = "font-size:12px;color:var(--danger);font-weight:600";
+        tag.textContent = "IMPOSTER";
+        nameCell.appendChild(tag);
+      }
+      if (r.votes){
+        var vt = document.createElement("div");
+        vt.style.cssText = "font-size:12px;color:var(--muted);font-weight:400";
+        vt.textContent = r.votes + (r.votes === 1 ? " vote" : " votes");
+        nameCell.appendChild(vt);
+      }
+      list.appendChild(row);
+    });
+
+    $("rv-note").textContent = crewBest
+      ? "Closest crewmate: " + crewBest.p.name + " (" + fmt(crewBest.diff) + "s off)."
+      : "";
+
+    show("s-reveal");
+  }
+
+  $("rv-again").onclick = function(){ newGame(true); };
+  $("rv-new").onclick = function(){ show("s-setup"); };
+  $("btn-start").onclick = function(){ newGame(false); };
+
+  /* ---------- boot ---------- */
+  load();
+  renderNames();
+  setSeg("range-seg", S.range);
+  setSeg("disc-seg", String(S.discuss));
+  $("vote-switch").classList.toggle("on", S.secretVote);
+  $("hint-switch").classList.toggle("on", S.hint);
+
+  // Guard against accidental double-tap zoom / pull-to-refresh on the timing pad
+  document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+})();
+</script>
+</body>
+</html>
