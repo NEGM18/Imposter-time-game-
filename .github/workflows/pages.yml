@@ -24,8 +24,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      # enablement turns Pages on (source: GitHub Actions) the first time this runs,
-      # so the repo needs no manual Settings change.
+      # Pages must be switched on once by a repo admin:
+      # Settings -> Pages -> Source: GitHub Actions.
+      # GITHUB_TOKEN cannot create the Pages site itself (the create call returns
+      # "Resource not accessible by integration"), so enablement only helps if the
+      # site already exists; it is a no-op on subsequent runs.
       - uses: actions/configure-pages@v5
         with:
           enablement: true
