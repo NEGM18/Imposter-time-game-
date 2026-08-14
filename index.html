@@ -177,7 +177,46 @@
   .foot{margin-top:14px;display:flex;flex-direction:column;gap:10px;flex:none}
   .tiny{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
   .warnbox{background:#2a220f;border:1px solid #6b5518;color:var(--warn);border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
-  .scroll{overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+  .scroll{overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+  /* Auto margins centre short content in a tall viewport without the clipping
+     that justify-content:center causes once the content does overflow. */
+  .fill{width:100%;margin-top:auto;margin-bottom:auto}
+
+  /* Touch devices fill the whole screen. Chrome's "Desktop site" mode reports a
+     ~980px viewport on a phone, which otherwise strands the 520px column in the
+     middle behind big empty margins, so the cap is dropped and type scales. */
+  @media (pointer:coarse){
+    #app{max-width:none}
+    h1{font-size:clamp(26px,4.6vw,54px)}
+    h2{font-size:clamp(19px,2.6vw,34px)}
+    p{font-size:clamp(15px,1.7vw,22px)}
+    .card{padding:clamp(16px,1.8vw,26px)}
+    .card + .card{margin-top:clamp(12px,1.4vw,20px)}
+    .btn{font-size:clamp(17px,2.1vw,27px);padding:clamp(16px,2vw,26px)}
+    .label{font-size:clamp(12px,1.4vw,18px)}
+    .names input{font-size:clamp(16px,1.8vw,23px);padding:clamp(13px,1.6vw,20px) 14px}
+    .seg button{font-size:clamp(12px,1.6vw,21px);padding:clamp(11px,1.5vw,18px) 4px}
+    .stepper button{width:clamp(52px,6vw,78px);height:clamp(52px,6vw,78px);font-size:clamp(24px,2.8vw,36px)}
+    .stepper .val{font-size:clamp(34px,4vw,54px)}
+    .toggle .t-txt{font-size:clamp(15px,1.7vw,22px)}
+    .toggle .t-sub{font-size:clamp(13px,1.5vw,19px)}
+    .switch{width:clamp(52px,5vw,68px);height:clamp(31px,3vw,40px)}
+    .who{font-size:clamp(15px,1.7vw,22px)}
+    .name-big{font-size:clamp(32px,4vw,54px)}
+    .avatar{width:clamp(96px,11vw,150px);height:clamp(96px,11vw,150px);font-size:clamp(38px,4.4vw,60px)}
+    .role-title{font-size:clamp(34px,4.6vw,60px)}
+    .target{font-size:clamp(64px,8.5vw,116px)}
+    .target small{font-size:clamp(24px,3vw,42px)}
+    .clock{font-size:clamp(62px,8vw,110px)}
+    .pad-icon{font-size:clamp(52px,6vw,84px)}
+    .pad-main{font-size:clamp(26px,3.2vw,42px)}
+    .pad-sub{font-size:clamp(14px,1.7vw,21px);max-width:none}
+    .prow{padding:clamp(13px,1.6vw,20px) clamp(14px,1.6vw,20px)}
+    .prow .pname{font-size:clamp(16px,1.8vw,23px)}
+    .prow .pill{width:clamp(34px,4vw,52px);height:clamp(34px,4vw,52px);font-size:clamp(14px,1.6vw,20px)}
+    .prow .pmeta{font-size:clamp(14px,1.6vw,20px)}
+    .tiny{font-size:clamp(12px,1.4vw,18px)}
+  }
   /* Short phones: claw back vertical space so the action button always fits. */
   @media (max-height:700px){
     .card{padding:13px}
@@ -196,7 +235,7 @@
 
   <!-- ============ SETUP ============ -->
   <section id="s-setup" class="screen active">
-    <div class="scroll">
+    <div class="scroll"><div class="fill">
       <div class="brand"><div class="dot"></div><span>Imposter Time</span></div>
       <h1>Everyone knows the time.<br>Except one.</h1>
       <p>Each player secretly holds a stopwatch and tries to nail a target duration — blind, with no numbers on screen. The imposter never learns the target and has to fake it.</p>
@@ -258,7 +297,7 @@
           <div class="switch" id="hint-switch"></div>
         </div>
       </div>
-    </div>
+    </div></div>
 
     <div class="foot">
       <button class="btn primary" id="btn-start">Start game</button>
@@ -332,7 +371,7 @@
       <h2 id="vote-title">Who is the imposter?</h2>
     </div>
     <p id="vote-sub">Tap the player you're accusing.</p>
-    <div class="scroll"><div class="plist" id="vote-list"></div></div>
+    <div class="scroll"><div class="fill"><div class="plist" id="vote-list"></div></div></div>
     <div class="foot">
       <button class="btn primary" id="vote-confirm" disabled>Confirm vote</button>
     </div>
@@ -341,7 +380,7 @@
   <!-- ============ REVEAL ============ -->
   <section id="s-reveal" class="screen">
     <div class="brand"><div class="dot"></div><span>Results</span></div>
-    <div class="scroll">
+    <div class="scroll"><div class="fill">
       <div class="verdict" id="verdict">
         <h2 id="verdict-title">Crew wins!</h2>
         <p id="verdict-sub"></p>
@@ -355,7 +394,7 @@
       <div class="label">Everyone's time</div>
       <div class="plist" id="rv-list"></div>
       <div class="tiny" id="rv-note"></div>
-    </div>
+    </div></div>
     <div class="foot">
       <button class="btn primary" id="rv-again">Play again — same players</button>
       <button class="btn ghost" id="rv-new">New setup</button>
