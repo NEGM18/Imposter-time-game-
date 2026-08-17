@@ -24,7 +24,7 @@ The imposter wins by not getting voted out. A tied vote means nobody is ejected,
 | Target range | 0–10s (default), 3–8s, 5–15s, or 10–30s. The target is random within the range. |
 | Discussion | 1 / 2 / 3 minutes, or untimed |
 | Secret vote | On: everyone votes privately. Off: one group tap. |
-| Imposter hint | Off by default. On: shows the imposter a rough 10-second window the target sits in. |
+| Imposter hint | Off by default. On: shows the imposter a narrow window that contains the real target — e.g. a 6.01s target might show as `5.3–8.4s`. The window is derived from the target, **not** from the range you picked, and slides randomly so the target isn't the midpoint. |
 
 Settings are remembered on the device between games.
 

@@ -292,7 +292,7 @@
         <div class="toggle" id="hint-toggle">
           <div>
             <div class="t-txt">Give the imposter a hint</div>
-            <div class="t-sub">Shows them a rough 10-second window the target sits in.</div>
+            <div class="t-sub">Shows them a narrow window around the real time — not the range you picked.</div>
           </div>
           <div class="switch" id="hint-switch"></div>
         </div>
@@ -547,6 +547,18 @@
   function curIdx(){ return G.order[G.i]; }
   function cur(){ return G.players[curIdx()]; }
 
+  // A narrow band around the REAL target, not the configured range — a range-wide
+  // hint is worthless (on 0-10s it would just restate 0-10). Width scales with the
+  // target and is capped, and the band slides randomly so the target is not simply
+  // the midpoint. Returns whole seconds [lo, hi] guaranteed to contain the target:
+  // lo floors and hi ceils to 0.1s, and lo <= target <= hi before rounding.
+  function hintWindow(targetMs){
+    var w = Math.max(1500, Math.min(4000, targetMs * 0.5));
+    var lo = targetMs - Math.random() * w;
+    if (lo < 0) lo = 0;
+    return [ Math.floor(lo / 100) / 10, Math.ceil((lo + w) / 100) / 10 ];
+  }
+
   /* ---------- handoff ---------- */
   function goHandoff(){
     var p = cur();
@@ -588,8 +600,8 @@
       $("role-title").textContent = "IMPOSTER";
       $("role-sub").textContent = "You don't get the time.";
       if (S.hint){
-        var lo = Math.max(0, Math.floor((G.target - 4000 - Math.random()*2000)/1000));
-        $("role-target").innerHTML = lo + "–" + (lo+10) + "<small>s</small>";
+        var w = hintWindow(G.target);
+        $("role-target").innerHTML = w[0].toFixed(1) + "–" + w[1].toFixed(1) + "<small>s</small>";
       } else {
         $("role-target").innerHTML = "?<small></small>";
       }
